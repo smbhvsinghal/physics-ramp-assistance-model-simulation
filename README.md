@@ -21,3 +21,10 @@ Run the physics unit tests on macOS with JavaScriptCore:
 ```bash
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc test_physics.js
 ```
+
+## Live Demo
+https://smbhvsinghal.github.io/physics-ramp-assistance-model-simulation/
+
+## Contributors
+- **Sambhav Singhal** ([@smbhvsinghal](https://github.com/smbhvsinghal))
+- **Vanshika Sharma** ([@vnshiksharma](https://github.com/vnshiksharma))
