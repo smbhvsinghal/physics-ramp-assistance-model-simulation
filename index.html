@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Ramp Assistance Model Simulation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#simulator" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19h18" />
+            <path d="M4 19L20 11v8" />
+            <circle cx="11.5" cy="12.5" r="3.2" />
+            <path d="M11.5 9.3V6.8h2.6l1.3 3.2" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Physics Ramp Assistance Model Simulation</span>
+          <span class="brand-sub">Interactive Wheelchair Ramp &amp; Assist Mechanics</span>
+        </span>
+      </a>
+
+      <nav class="header-actions" aria-label="Primary controls">
+        <a href="#simulator" class="nav-link">Simulator</a>
+        <a href="#theory" class="nav-link">Theory Guide</a>
+
+        <div class="segmented unit-toggle" role="group" aria-label="Measurement units">
+          <button type="button" class="seg-btn active" data-unit="metric">Metric</button>
+          <button type="button" class="seg-btn" data-unit="imperial">Imperial</button>
+        </div>
+
+        <button type="button" id="btnHighlightHoverables" class="hint-chip" title="Highlight interactive hover terms across the page">
+          <span class="hint-dot" aria-hidden="true"></span>
+          Hover to learn
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Clean Editorial Lead -->
+    <section class="hero-intro" id="simulator">
+      <h1>See how slope, surface, and assistance change wheelchair ramp effort.</h1>
+      <p class="hero-subtitle">
+        Drag the ramp handles or wheelchair directly on the diagram. Don’t recognize a term or arrow?
+        <span class="term-inline" tabindex="0" data-term="mechanicalAdvantage">Hover over any dotted label</span>
+        or element on the canvas to open a plain-English explanation.
+      </p>
+    </section>
+
+    <!-- Primary Simulation Stage -->
+    <section class="stage-card" aria-label="Wheelchair ramp simulation">
+      <!-- Top Stage Bar -->
+      <div class="stage-topbar">
+        <div class="stage-status-group">
+          <span id="safetyBadge" class="safety-badge caution" tabindex="0" data-term="adaStandard">
+            <span class="safety-dot"></span>
+            <span id="safetyText">Steep — Assistance Advised</span>
+          </span>
+          <span class="slope-meta">
+            <span class="term-inline" tabindex="0" data-term="slopeRatio" id="topSlopeRatio">1 : 8.0</span>
+            <span class="sep">·</span>
+            <span class="term-inline" tabindex="0" data-term="theta" id="topSlopeDeg">7.1°</span>
+            <span class="sep">·</span>
+            <span class="term-inline" tabindex="0" data-term="gradePct" id="topSlopeGrade">12.5%</span>
+          </span>
+        </div>
+
+        <div class="stage-playback">
+          <span id="motionStatusChip" class="motion-chip">Ready on ramp</span>
+          <button type="button" id="btnPlayPause" class="btn btn-primary">
+            <span id="playIcon" aria-hidden="true">▶</span>
+            <span id="playLabel">Simulate Climb</span>
+          </button>
+          <button type="button" id="btnReset" class="btn btn-ghost">Reset</button>
+        </div>
+      </div>
+
+      <!-- Interactive Canvas Area -->
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="simCanvas" aria-label="Interactive physics diagram of a wheelchair on an inclined ramp"></canvas>
+
+        <!-- Canvas Floating Hover Callout -->
+        <aside id="canvasCallout" class="canvas-callout hidden" role="status" aria-live="polite">
+          <div class="callout-tag" id="calloutTag">Force</div>
+          <div class="callout-title" id="calloutTitle">Gravity Pull</div>
+          <p class="callout-plain" id="calloutPlain"></p>
+          <p class="callout-analogy" id="calloutAnalogy"></p>
+          <div class="callout-live" id="calloutLive"></div>
+        </aside>
+      </div>
+
+      <div class="canvas-whisper">
+        Drag ramp handles to resize · Drag wheelchair · Hover any arrow or label to understand it
+      </div>
+
+      <!-- Minimal 3-Column Studio Controls -->
+      <div class="controls-dock">
+        <!-- Column 1: Ramp & Surface -->
+        <div class="control-col">
+          <div class="col-header">
+            <span class="col-title">Ramp &amp; Surface</span>
+            <div class="preset-pills" role="group" aria-label="Slope presets">
+              <button type="button" class="preset-btn" data-ratio="20">1:20</button>
+              <button type="button" class="preset-btn" data-ratio="12">1:12 ADA</button>
+              <button type="button" class="preset-btn active" data-ratio="8">1:8</button>
+              <button type="button" class="preset-btn" data-ratio="5">1:5</button>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span class="term-inline" tabindex="0" data-term="rise">Step Height (Rise)</span>
+              <span class="mono-val" id="valRise">0.65 m</span>
+            </div>
+            <input type="range" id="rngRise" min="0.20" max="1.20" step="0.01" value="0.65" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span class="term-inline" tabindex="0" data-term="run">Ramp Length (Run)</span>
+              <span class="mono-val" id="valRun">5.20 m</span>
+            </div>
+            <input type="range" id="rngRun" min="1.50" max="9.50" step="0.05" value="5.20" />
+          </div>
+
+          <div class="dual-row">
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Chair + Rider</span>
+                <span class="mono-val" id="valMass">90 kg</span>
+              </div>
+              <input type="range" id="rngMass" min="50" max="150" step="1" value="90" />
+            </div>
+
+            <div class="select-group">
+              <label for="selSurface" class="slider-head">
+                <span class="term-inline" tabindex="0" data-term="rollingResistance">Surface</span>
+              </label>
+              <select id="selSurface" class="clean-select">
+                <option value="concrete">Smooth Concrete</option>
+                <option value="aluminum">Grip Aluminum</option>
+                <option value="carpet">Indoor Carpet</option>
+                <option value="wet_wood">Wet Wood Deck</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Assistance Mode -->
+        <div class="control-col">
+          <div class="col-header">
+            <span class="col-title">Assistance Mode</span>
+          </div>
+
+          <div class="segmented mode-segmented" role="group" aria-label="Assistance mechanism">
+            <button type="button" class="seg-btn active" data-mode="manual">Manual</button>
+            <button type="button" class="seg-btn" data-mode="power" data-term="powerAssist">Power-Assist</button>
+            <button type="button" class="seg-btn" data-mode="pulley" data-term="pulleyAssist">Pulley</button>
+          </div>
+
+          <div id="assistManualNote" class="assist-context-box">
+            <p>
+              <strong>Unassisted push:</strong> 100% of the force comes from the rider or caregiver.
+              Try switching to Power-Assist or lengthening the ramp to see the effort drop.
+            </p>
+          </div>
+
+          <div id="assistPowerControls" class="assist-context-box hidden">
+            <div class="slider-group">
+              <div class="slider-head">
+                <span class="term-inline" tabindex="0" data-term="powerAssist">Motor Assist Share</span>
+                <span class="mono-val" id="valMotorPct">65%</span>
+              </div>
+              <input type="range" id="rngMotorPct" min="15" max="85" step="5" value="65" />
+            </div>
+            <p class="assist-mini-stat" id="motorPowerReadout">Hub motors deliver ~62 W at walking pace.</p>
+          </div>
+
+          <div id="assistPulleyControls" class="assist-context-box hidden">
+            <div class="slider-head" style="margin-bottom: 6px;">
+              <span class="term-inline" tabindex="0" data-term="pulleyAssist">Pulley Ratio (MA)</span>
+              <span class="mono-val" id="valPulleyCable">10.4 m rope</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Pulley ratio">
+              <button type="button" class="seg-btn" data-ma="1">1:1 Redirect</button>
+              <button type="button" class="seg-btn active" data-ma="2">2:1 Half Force</button>
+              <button type="button" class="seg-btn" data-ma="3">3:1 Third Force</button>
+            </div>
+            <p class="assist-mini-stat" id="pulleyNote">Pull half as hard, pull twice as much rope.</p>
+          </div>
+        </div>
+
+        <!-- Column 3: Travel & Effort Test -->
+        <div class="control-col">
+          <div class="col-header">
+            <span class="col-title">Travel &amp; Effort Test</span>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Travel direction">
+            <button type="button" class="seg-btn active" data-dir="ascent">Going Up</button>
+            <button type="button" class="seg-btn" data-dir="hold">Hold Still</button>
+            <button type="button" class="seg-btn" data-dir="descent" data-term="brakingControl">Going Down</button>
+          </div>
+
+          <div class="effort-toggle-row">
+            <span class="term-inline" tabindex="0" data-term="effortTest">Force Control</span>
+            <div class="segmented compact" role="group" aria-label="Force mode">
+              <button type="button" class="seg-btn active" id="btnAutoEffort">Auto-Match</button>
+              <button type="button" class="seg-btn" id="btnCustomEffort">Test Custom</button>
+            </div>
+          </div>
+
+          <div id="customEffortWrap" class="slider-group hidden">
+            <div class="slider-head">
+              <span>Your Applied Effort</span>
+              <span class="mono-val" id="valAppliedEffort">128 N</span>
+            </div>
+            <input type="range" id="rngAppliedEffort" min="0" max="420" step="1" value="128" />
+            <p class="assist-mini-stat" id="customEffortFeedback">Matching required force.</p>
+          </div>
+
+          <div id="autoEffortHint" class="assist-context-box">
+            <p>
+              Applying steady force to match ramp demand. Switch to <strong>Test Custom</strong> to test what happens if you push too lightly!
+            </p>
+          </div>
+
+          <label class="subtle-check">
+            <input type="checkbox" id="chkShowNormal" />
+            <span>Show <span class="term-inline" tabindex="0" data-term="normalForce">Support Force (F_N)</span> arrow</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Key Scannable Readouts -->
+    <section class="readouts-grid" aria-label="Key physics measurements">
+      <article class="readout-card">
+        <div class="readout-label">
+          <span class="term-inline" tabindex="0" data-term="humanEffort" id="lblEffortTitle">Your Push Effort</span>
+        </div>
+        <div class="readout-value" id="readEffort">129.8 N</div>
+        <div class="readout-feel" id="readEffortFeel">Manageable (~13.2 kg push)</div>
+        <div class="readout-breakdown">
+          <span class="term-inline" tabindex="0" data-term="gravityPull" id="chipGravity">Gravity: 109.6 N</span>
+          <span class="sep">·</span>
+          <span class="term-inline" tabindex="0" data-term="rollingResistance" id="chipFriction">Drag: 20.2 N</span>
+        </div>
+      </article>
+
+      <article class="readout-card">
+        <div class="readout-label">
+          <span class="term-inline" tabindex="0" data-term="slopeRatio">Ramp Slope &amp; Safety</span>
+        </div>
+        <div class="readout-value" id="readSlope">1 : 8.0</div>
+        <div class="readout-feel" id="readSlopeSub">7.1° angle · 12.5% grade</div>
+        <div class="readout-breakdown">
+          <span class="term-inline" tabindex="0" data-term="centerOfMass" id="chipBalance">Front wheels stable</span>
+        </div>
+      </article>
+
+      <article class="readout-card">
+        <div class="readout-label">
+          <span class="term-inline" tabindex="0" data-term="mechanicalAdvantage">Mechanical Advantage</span>
+        </div>
+        <div class="readout-value" id="readMA">6.8×</div>
+        <div class="readout-feel" id="readMASub">Easier than lifting 883 N straight up</div>
+        <div class="readout-breakdown">
+          <span class="term-inline" tabindex="0" data-term="rise" id="chipWork">Climb energy: 574 J</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Visual Force Breakdown Bar -->
+    <section class="compare-card" aria-label="Effort comparison">
+      <div class="compare-head">
+        <div>
+          <h2>Where Does Your Effort Go?</h2>
+          <p class="muted-text">Hover over any bar segment to see how the ramp and assist system divide the work.</p>
+        </div>
+        <div class="compare-legend">
+          <span class="leg-item"><i class="swatch sw-human"></i> Your Effort</span>
+          <span class="leg-item"><i class="swatch sw-assist"></i> Assist Relief</span>
+          <span class="leg-item"><i class="swatch sw-drag"></i> Rolling Drag</span>
+        </div>
+      </div>
+
+      <div class="bar-rows">
+        <div class="bar-row">
+          <div class="bar-label">Lifting Straight Up</div>
+          <div class="bar-track">
+            <div class="bar-seg seg-lift" id="barLift" tabindex="0" data-term="rise">
+              <span id="barLiftVal">883 N</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label">Using This Ramp</div>
+          <div class="bar-track">
+            <div class="bar-stack" id="barRampStack">
+              <div class="bar-seg seg-human" id="barHuman" tabindex="0" data-term="humanEffort"></div>
+              <div class="bar-seg seg-assist" id="barAssist" tabindex="0" data-term="powerAssist"></div>
+              <div class="bar-seg seg-drag" id="barDrag" tabindex="0" data-term="rollingResistance"></div>
+            </div>
+            <span class="bar-total-label" id="barRampTotal">130 N total</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Hover-to-Explore Theory Deck -->
+    <section class="theory-section" id="theory" aria-label="Interactive physics theory guide">
+      <div class="theory-section-head">
+        <h2>Understand the Physics Behind the Ramp</h2>
+        <p class="muted-text">Hover over any concept on the left to open its visual diagram, plain-English intuition, and live calculation.</p>
+      </div>
+
+      <div class="theory-deck">
+        <div class="theory-list" id="theoryList" role="tablist" aria-orientation="vertical">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <article class="theory-spotlight" id="theorySpotlight" aria-live="polite">
+          <!-- Populated dynamically on hover/focus/click -->
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Physics Ramp Assistance Model Simulation — Built for intuitive exploration of accessibility and inclined-plane mechanics.</span>
+      <span class="muted-text">Hover any underlined term or diagram vector anytime for instant explanations.</span>
+    </div>
+  </footer>
+
+  <!-- Global Non-Shifting Floating Theory Popover -->
+  <div id="theoryPopover" class="theory-popover hidden" role="tooltip" aria-hidden="true">
+    <div class="pop-tag" id="popTag">Concept</div>
+    <h3 class="pop-title" id="popTitle">Title</h3>
+    <p class="pop-plain" id="popPlain"></p>
+    <p class="pop-analogy" id="popAnalogy"></p>
+    <div class="pop-footer">
+      <div class="pop-live" id="popLive"></div>
+      <div class="pop-formula" id="popFormula"></div>
+    </div>
+  </div>
+
+  <script defer src="physics.js"></script>
+  <script defer src="theory.js"></script>
+  <script defer src="canvas-sim.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
